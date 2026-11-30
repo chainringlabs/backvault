@@ -5,20 +5,10 @@ on:
   schedule:
     - cron: '0 6 * * 1'   # Mondays 06:00 UTC
 
-permissions:
-  packages: write
-  contents: read
+permissions: {}
 
 jobs:
   prune:
-    name: Prune old GHCR versions
-    runs-on: ubuntu-latest
-    concurrency:
-      group: ghcr-cleanup-${{ github.repository }}
-    steps:
-      - name: Prune GHCR (keep latest + 5 most recent tagged)
-        uses: dataaxiom/ghcr-cleanup-action@d52806a0dc70b430571a37da1fde39733ffd640f # v1.2.2
-        with:
-          keep-n-tagged: 5
-          exclude-tags: latest
-          delete-untagged: true
+    permissions:
+      packages: write
+    uses: chainringlabs/ci/.github/workflows/ghcr-retention.yml@8257523ec32ecf78bb71af30090b87d5220ebe84 # v1.4.1
