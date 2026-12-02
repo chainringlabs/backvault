@@ -42,10 +42,9 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends musl-tools
 
-      - name: Cache cargo
-        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          key: ${{ matrix.target }}
+      # No build cache here on purpose: a release binary is built from the
+      # lock file and the toolchain alone, never from a cache an earlier run
+      # could have written.
 
       - name: Test the restore tool on this target
         run: cargo test -p backvault-decrypt --locked --target ${{ matrix.target }}
