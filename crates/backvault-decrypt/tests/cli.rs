@@ -30,7 +30,12 @@ fn run(args: &[&str], stdin: Option<&[u8]>) -> Outcome {
         .spawn()
         .expect("spawn backvault-decrypt");
     if let Some(bytes) = stdin {
-        child.stdin.take().unwrap().write_all(bytes).unwrap();
+        // The tool can exit before it reads the password (a missing file, for
+        // one). The pipe is then closed, which is not what these tests check.
+        match child.stdin.take().unwrap().write_all(bytes) {
+            Err(err) if err.kind() == std::io::ErrorKind::BrokenPipe => {}
+            other => other.unwrap(),
+        }
     }
     let out = child.wait_with_output().unwrap();
     Outcome {
