@@ -79,6 +79,8 @@ The image smoke test runs `--version` because the service otherwise never exits:
 - Keep the Rust builder image tag and `rust-toolchain.toml` on the same version in one PR, so the image build and the developer toolchain never diverge.
 - Lock-file maintenance weekly (`Cargo.lock`), under the same 7-day age, merged by the maintainer.
 
+Cargo holds the same age itself: `.cargo/config.toml` sets `registry.global-min-publish-age = "7 days"`, so any cargo command that resolves versions (`cargo update`, `cargo add`) considers no crate version published in the last seven days, from Cargo 1.100. Builds and tests run with `--locked` and never resolve.
+
 `deny.toml` holds the `cargo-deny` policy: advisories fail the full scan (on `main` and weekly; pull requests are judged by the OSV comparison), licences are restricted to a permissive allow-list, and duplicate crate versions are warned.
 
 ## Decisions & Alternatives
