@@ -6,7 +6,7 @@ Status: `[x]` implemented and observed working · `[ ]` specified, not yet imple
 
 ## Image build
 
-- [x] **IMAGE-BUILD-001**: The image shall be built in two stages: an official Rust-on-Alpine builder stage, and a Chainguard `static` distroless runtime stage containing no shell, no package manager, no interpreter, and no libc.
+- [x] **IMAGE-BUILD-001**: The image shall be built in two stages: an official Rust-on-Alpine builder stage, and a Chainguard `static` distroless runtime stage, taken from the delayed copy `ghcr.io/chainringlabs/base/static:aged`, containing no shell, no package manager, no interpreter, and no libc.
 - [x] **IMAGE-BUILD-002**: The builder stage shall compile the service with `cargo build --release --locked -p backvault --target x86_64-unknown-linux-musl` from the committed `Cargo.lock`, and the runtime stage shall receive only the resulting executable at `/app/backvault`.
 - [x] **IMAGE-BUILD-003**: Every base image referenced in the Dockerfile (Dockerfile syntax, the Rust builder, the Chainguard runtime) shall be pinned by digest.
 - [x] **IMAGE-BUILD-005**: The runtime stage shall run as UID 1000 and GID 1000 and shall not run as root.

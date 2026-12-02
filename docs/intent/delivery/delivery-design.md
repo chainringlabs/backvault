@@ -22,7 +22,7 @@ flowchart LR
     subgraph builder [docker.io/library/rust:alpine, pinned digest]
         A[cargo build --release --locked<br/>-p backvault<br/>--target x86_64-unknown-linux-musl] --> B[/target/.../backvault]
     end
-    subgraph runtime [cgr.dev/chainguard/static, pinned digest, USER 1000:1000]
+    subgraph runtime [base/static:aged, a delayed copy of cgr.dev/chainguard/static, pinned digest, USER 1000:1000]
         C[/app/backvault]
         E[ENTRYPOINT /app/backvault]
     end
@@ -31,7 +31,7 @@ flowchart LR
 
 The builder is the official Rust image on Alpine, whose toolchain targets musl natively, so `cargo build` produces a fully static executable without a cross-linker. The image ships gcc and musl-dev, which is what lets `ring` (the C-backed crate `rustls` uses for TLS) compile without a package manager. The build runs with `--locked`, so the resolution in `Cargo.lock` is honoured exactly and the only network access is crates.io for those pinned versions, cached with a BuildKit cache mount. `rust-toolchain.toml` is deliberately not copied into the builder: it would make rustup download a toolchain at build time, so the image build uses the toolchain the pinned Rust image ships, and Renovate keeps that image tag and the toolchain file on the same version.
 
-The runtime stage is Chainguard's `static` image: a CA bundle, timezone data, and a `nonroot` user, and nothing executable. The service binary is copied to `/app/backvault` and is the entrypoint. The restore tool is never copied in. TLS roots are compiled into the binary, so the image's CA bundle is unused and nothing depends on it.
+The runtime stage is Chainguard's `static` image: a CA bundle, timezone data, and a `nonroot` user, and nothing executable. It is pulled as `ghcr.io/chainringlabs/base/static:aged`: `chainringlabs/base-images` signature-verifies and records the upstream image daily and points `aged` at the record from three days earlier, because `cgr.dev` gives Renovate no release date to apply the 7-day age to. The service binary is copied to `/app/backvault` and is the entrypoint. The restore tool is never copied in. TLS roots are compiled into the binary, so the image's CA bundle is unused and nothing depends on it.
 
 The image is built for `linux/amd64` only.
 
@@ -85,7 +85,7 @@ The image smoke test runs `--version` because the service otherwise never exits:
 
 | Decision | Chosen | Alternatives Considered | Rationale |
 |----------|--------|------------------------|-----------|
-| Runtime base | Chainguard `static` (Wolfi) | `scratch`; Chainguard `glibc-dynamic`; Alpine; `python` images | Nothing executable in the image, so a scanner has nothing to find but the project's own binary; unlike `scratch` it still carries a passwd file and CA bundle should either ever be wanted. |
+| Runtime base | Chainguard `static` (Wolfi), from the 3-day-delayed `base/static:aged` copy | `scratch`; Chainguard `glibc-dynamic`; Alpine; `python` images; `cgr.dev` directly (no cooldown) | Nothing executable in the image, so a scanner has nothing to find but the project's own binary; unlike `scratch` it still carries a passwd file and CA bundle should either ever be wanted. |
 | Builder base | Official `rust:<ver>-alpine` by digest | Chainguard `rust` (glibc, no musl target); `cross`; building on the host and copying in | Musl is the image's native target, so a static binary needs no cross-linker and no extra downloads; the image is digest-pinned like every other. |
 | Toolchain file in the image build | Not copied; the builder uses its image's toolchain | Copy it and let rustup fetch the pinned toolchain | A rustup fetch is an unpinned build-time download (tenet: *Pinned beats fresh*); Renovate keeps the image tag and the file on one version instead. |
 | Third-party executables | None | — | The image holds exactly one file the project built; the restore tool stays out because the image has no shell to run it from and restoring must not depend on the image. |
