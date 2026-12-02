@@ -10,6 +10,8 @@
 #
 # The runtime is Chainguard's static image: no shell, no package manager, no interpreter,
 # no libc. It holds exactly one file the project built. The restore tool is never copied in.
+# It is pulled as the 3-day-delayed, signature-verified copy that chainringlabs/base-images
+# publishes (`aged`), because cgr.dev gives Renovate no release date to wait on.
 
 # ============================================
 # Builder stage
@@ -29,7 +31,7 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
 # ============================================
 # Runtime stage — distroless static
 # ============================================
-FROM cgr.dev/chainguard/static:latest@sha256:599c3cd7597b84aa149c4282beecc8c6d4e1cb5c95dc8d982e70cd0a2a9147a2
+FROM ghcr.io/chainringlabs/base/static:aged@sha256:599c3cd7597b84aa149c4282beecc8c6d4e1cb5c95dc8d982e70cd0a2a9147a2
 
 USER 1000:1000
 WORKDIR /app

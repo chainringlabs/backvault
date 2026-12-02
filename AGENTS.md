@@ -7,7 +7,7 @@ BackVault is a Dockerized service that periodically backs up a Bitwarden or Vaul
 ## Tech Stack
 
 - Language: Rust (toolchain pinned in `rust-toolchain.toml`, edition 2024), one Cargo workspace with three crates
-- Runtime: Chainguard `static` distroless container, one statically linked musl binary, non-root, `linux/amd64`
+- Runtime: Chainguard `static` distroless container (the 3-day-delayed copy `ghcr.io/chainringlabs/base/static:aged`), one statically linked musl binary, non-root, `linux/amd64`
 - Vault access: native client of the Bitwarden API over `ureq` + `rustls` (`crates/backvault/src/vault/`)
 - Crypto: RustCrypto crates (`aes-gcm`, `argon2`, `pbkdf2`, `aes` + `cbc`, `hmac`, `hkdf`, `sha2`); secrets in `zeroize` containers
 - Restore tool: `backvault-decrypt`, released for macOS (arm64, x86_64) and Linux (x86_64, arm64) on `v*` tags
