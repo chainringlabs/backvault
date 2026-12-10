@@ -15,6 +15,7 @@ jobs:
   build:
     name: Build and test (${{ matrix.target }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     strategy:
       fail-fast: true
       matrix:
@@ -73,6 +74,7 @@ jobs:
     name: Sign, attest, publish
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: write
       id-token: write
