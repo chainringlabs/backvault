@@ -26,7 +26,7 @@ Builds, verifies, signs, and publishes the container image and the restore-tool 
 - Dockerfile
 - docker-compose.yml
 - rust-toolchain.toml, deny.toml, .dockerignore
-- .github/workflows/test.yml, docker-publish.yml, supply-chain.yml, release.yml, ghcr-retention.yml
+- .github/workflows/test.yml, docker-publish.yml, supply-chain.yml, release.yml, ghcr-retention.yml, codex-review.yml
 - .github/release-notes.md
 - renovate.json
 - osv-scanner.toml
@@ -42,6 +42,7 @@ Builds, verifies, signs, and publishes the container image and the restore-tool 
 4. `docker-publish.yml` — main-branch pipeline: full scan (Socket / OSV / cargo-deny) → build → push → cosign sign → SPDX SBOM → attestations.
 5. `release.yml` — tag pipeline: four-target restore-tool matrix, tests per target, checksums, cosign blob signatures, provenance, GitHub Release with `.github/release-notes.md`.
 6. `ghcr-retention.yml` — weekly prune.
+6. `codex-review.yml` — on pull requests: the shared advisory AI review, posted as one comment; not a required check.
 7. `renovate.json` + `deny.toml` — digest pinning, grouped automerge, toolchain lockstep via a custom manager, advisory and licence policy.
 8. `docker-compose.yml` — reference deployment with no `security_opt`; published image name; `BW_CA_CERT` shown for self-signed servers.
 
@@ -51,11 +52,11 @@ Builds, verifies, signs, and publishes the container image and the restore-tool 
 |----------|----------|-------------|----------|------|
 | Image build | IMAGE-BUILD-001 to 003, 005 to 008 | 7 | 0 | 0 |
 | Reference deployment | IMAGE-RUN-001 to 004 | 4 | 0 | 0 |
-| CI pipeline | IMAGE-CI-001 to 007 | 6 | 0 | 1 |
+| CI pipeline | IMAGE-CI-001 to 009 | 8 | 0 | 1 |
 | Release pipeline | IMAGE-RELEASE-001 to 005 | 5 | 0 | 0 |
 | Dependency policy | IMAGE-DEPS-001, 002, 004, 005 | 4 | 0 | 0 |
 
-**Summary:** 26 of 27 active specs verified; IMAGE-CI-006 awaits the next weekly retention run. IMAGE-CI-005 (Socket self-skip without the secret) is verified by inspection of the `if:` guard: the secret is present on pushes to `main` and on the owner's pull requests; bot-authored pull requests are where the skip path is exercised. These specs are verified by inspection and by CI runs, not by unit tests.
+**Summary:** 28 of 29 active specs verified; IMAGE-CI-006 awaits the next weekly retention run. IMAGE-CI-005 (Socket self-skip without the secret) is verified by inspection of the `if:` guard: the secret is present on pushes to `main` and on the owner's pull requests; bot-authored pull requests are where the skip path is exercised. These specs are verified by inspection and by CI runs, not by unit tests.
 
 ## Key Findings
 
