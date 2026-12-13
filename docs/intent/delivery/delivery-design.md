@@ -58,10 +58,13 @@ Each asset is named `backvault-decrypt-<target>` and is accompanied by `backvaul
 |---------|----------|-------|
 | pull request | `test.yml` | `cargo fmt --check`; `cargo clippy --workspace --all-targets -- -D warnings`; `cargo test --workspace --locked` (format fixtures and restore-tool subprocess tests included); build the amd64 image; run `backvault --version` from the image under the default seccomp profile |
 | pull request | `supply-chain.yml` | the organization's shared scan (`chainringlabs/ci`, pinned by commit): Socket scan (skipped when the API-key secret is absent); OSV scans of this pull request's `Cargo.lock` and the base branch's, failing only on vulnerabilities the pull request introduces; `cargo-deny` licences, bans, and sources |
+| pull request (opened, reopened, marked ready, pushed to) | `codex-review.yml` | the organization's shared Codex review (`chainringlabs/ci`, pinned by commit): an advisory AI review posted as one comment; neither of its checks is required |
 | push to main; every Monday; manual dispatch | `docker-publish.yml` (first job); `supply-chain.yml` | the same shared scan in full: Socket scan; OSV scan of `Cargo.lock` failing on any known vulnerability; `cargo-deny` advisories, licences, bans, and sources |
 | push to main (after scan) | `docker-publish.yml` | calls the organization's shared publish workflow (`chainringlabs/ci`, pinned by commit), which signs as itself with this repository recorded as the source: build and push `latest` and `sha-<sha>` to `ghcr.io/chainringlabs/backvault`; cosign keyless sign by digest; SPDX SBOM via anchore; `actions/attest` for the SBOM; `attest-build-provenance`; both pushed to the registry |
 | tag `v*` | `release.yml` | the restore tool matrix above |
 | weekly / manual | `ghcr-retention.yml` | keep `latest` plus the 5 most recent tagged versions; delete untagged |
+
+**AI review.** `codex-review.yml` calls the organization's shared Codex review workflow (`chainringlabs/ci`, pinned by commit) when a pull request is opened, reopened, marked ready or pushed to. It gives each pull request a second opinion from a model of a different vendor than the agent that writes most of the code, posted as one comment that later runs edit. It is advisory: its checks (`review / Review` and `review / Comment`) are not required, and a failed or mistaken review blocks nothing. The shared workflow treats the pull request as untrusted text. Its `Review` job can only read the repository and runs OpenAI's Codex action with no network, sending its requests to OpenRouter under the organization's `OPENROUTER_API_KEY` secret, which the caller passes by name. Its `Comment` job, the only one whose token can write to the pull request, runs no code from it. Draft pull requests, bot-authored ones and ones from forks are skipped, and a new commit cancels the review of the one before it.
 
 The Socket step is optional by design: bot-authored PRs (Renovate) run without repository secrets, and a required secret would fail the reusable workflow before any scan ran.
 
@@ -102,6 +105,7 @@ Cargo holds the same age itself: `.cargo/config.toml` sets `registry.global-min-
 | Automerge policy | Minor/patch grouped after 7 days; digests immediate; majors reviewed | Automerge everything; review everything | Keeps low-risk churn off the maintainer while majors get eyes. |
 | Non-root | `USER 1000:1000` in the image; `${UID}:${GID}` in compose | Root; the image's `nonroot` (65532) | Least privilege; mounted-volume ownership matches the host user. |
 | Seccomp | Docker's default profile | `seccomp=unconfined`; a custom profile | Nothing in the image needs a non-default syscall; the default profile is the one operators get without reading documentation. |
+| Standing of the AI review | An advisory comment; its checks are not required | A required check; a review that requests changes | Its accuracy on this codebase is unmeasured. As a gate, a model's mistake or a provider outage would block merges, Renovate's auto-merge among them. |
 
 ## Open Questions & Future Decisions
 

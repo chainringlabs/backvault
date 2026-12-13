@@ -30,6 +30,8 @@ Status: `[x]` implemented and observed working · `[ ]` specified, not yet imple
 - [x] **IMAGE-CI-005**: If the Socket API-key secret is unavailable (bot-authored pull requests), then CI shall skip the Socket step and still run the remaining scans.
 - [ ] **IMAGE-CI-006**: Weekly and on manual dispatch, CI shall prune the GHCR package to the `latest` tag plus the 5 most recent tagged versions and delete untagged versions.
 - [x] **IMAGE-CI-007**: When a pull request is opened or updated, CI shall run the supply-chain scan in comparison mode: OSV scans of the pull request's `Cargo.lock` and the base branch's, failing only on vulnerabilities the pull request introduces, and `cargo-deny` licences, bans, and sources.
+- [x] **IMAGE-CI-008**: When a pull request is opened, reopened, marked ready for review or receives a new commit, `codex-review.yml` shall call the organization's shared Codex review workflow, pinned by commit, granting it `contents: read` and `pull-requests: write` and passing the `OPENROUTER_API_KEY` secret by name, and shall cancel a review of the same pull request that is still running.
+- [x] **IMAGE-CI-009**: The checks `codex-review.yml` reports shall not be among the checks required to merge into `main`.
 
 ## Release pipeline (restore tool)
 
