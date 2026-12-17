@@ -1,6 +1,6 @@
-# An advisory AI review of each pull request, posted as one comment that later
-# runs edit. Neither of its checks is required: a failed or mistaken review
-# blocks nothing.
+# An advisory AI review of each pull request. The review of each new commit is
+# a new comment, and earlier ones are collapsed as outdated. Neither of its
+# checks is required: a failed or mistaken review blocks nothing.
 name: Codex review
 
 on:
