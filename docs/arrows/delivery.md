@@ -42,7 +42,7 @@ Builds, verifies, signs, and publishes the container image and the restore-tool 
 4. `docker-publish.yml` — main-branch pipeline: full scan (Socket / OSV / cargo-deny) → build → push → cosign sign → SPDX SBOM → attestations.
 5. `release.yml` — tag pipeline: four-target restore-tool matrix, tests per target, checksums, cosign blob signatures, provenance, GitHub Release with `.github/release-notes.md`.
 6. `ghcr-retention.yml` — weekly prune.
-6. `codex-review.yml` — on pull requests: the shared advisory AI review, posted as one comment; not a required check.
+6. `codex-review.yml` — on pull requests: the shared advisory AI review, posted as a comment per reviewed commit; not a required check.
 7. `renovate.json` + `deny.toml` — digest pinning, grouped automerge, toolchain lockstep via a custom manager, advisory and licence policy.
 8. `docker-compose.yml` — reference deployment with no `security_opt`; published image name; `BW_CA_CERT` shown for self-signed servers.
 
